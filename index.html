@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Killer Brutal Admin</title>
+<style>
+body {
+  background:#10121b;
+  color:white;
+  font-family:Arial;
+  padding:20px;
+}
+.card {
+  background:#202435;
+  padding:20px;
+  border-radius:12px;
+  margin-top:20px;
+}
+button {
+  background:#7c4dff;
+  color:white;
+  border:0;
+  padding:13px;
+  border-radius:8px;
+  width:100%;
+  margin-top:12px;
+}
+input,select {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  box-sizing:border-box;
+}
+</style>
+</head>
+<body>
+<h2>KILLER BRUTAL</h2>
+<p>ADMIN CONTROL PANEL</p>
+
+<div class="card">
+<h3>Generate License Key</h3>
+<select id="days">
+<option value="1">1 Day</option>
+<option value="7">7 Days</option>
+<option value="30">30 Days</option>
+<option value="365">365 Days</option>
+</select>
+<button onclick="generate()">GENERATE KEY</button>
+<input id="result" placeholder="Generated key" readonly>
+<button onclick="copyKey()">COPY KEY</button>
+</div>
+
+<div class="card">
+<h3>Generated Keys</h3>
+<div id="keys"></div>
+</div>
+
+<script>
+let keys = [];
+
+function generate() {
+ let key = "KB-" + 
+ Math.random().toString(36).substring(2,8).toUpperCase() +
+ "-" +
+ Math.random().toString(36).substring(2,8).toUpperCase();
+
+ let days = Number(document.getElementById("days").value);
+ let expiry = new Date();
+ expiry.setDate(expiry.getDate()+days);
+
+ keys.push({key, expiry:expiry.toLocaleDateString(), active:true});
+ document.getElementById("result").value=key;
+ showKeys();
+}
+
+function copyKey() {
+ let value=document.getElementById("result");
+ if(value.value) {
+  value.select();
+  document.execCommand("copy");
+ }
+}
+
+function showKeys() {
+ document.getElementById("keys").innerHTML="";
+ keys.forEach((item,index)=>{
+  let div=document.createElement("p");
+  div.textContent=item.key+" | Expires: "+item.expiry+" | "+
+  (item.active?"Active":"Disabled");
+  let btn=document.createElement("button");
+  btn.textContent=item.active?"Disable":"Enable";
+  btn.onclick=()=>{
+   item.active=!item.active;
+   showKeys();
+  };
+  div.appendChild(btn);
+  document.getElementById("keys").appendChild(div);
+ });
+}
+</script>
+</body>
+</html>
